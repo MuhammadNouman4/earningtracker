@@ -14,16 +14,17 @@ button { background:#38bdf8; cursor:pointer; }
 .table { width:100%; margin-top:10px; border-collapse: collapse; }
 .table th, .table td { padding:10px; border-bottom:1px solid #334155; }
 .balance { font-size:24px; font-weight:bold; color:#22c55e; }
+.total { font-size:20px; color:#facc15; margin-top:10px; }
 </style>
 </head>
 <body>
 <div class="container">
-<h1>💰 Freelance Earnings Tracker</h1>
+<h1>💰 Freelance Earnings Tracker (PKR)</h1>
 
 <div class="card">
 <h3>🏦 Bank Balance</h3>
-<div class="balance">Total Balance: $<span id="balance">0</span></div>
-<input type="number" id="balanceInput" placeholder="Enter amount">
+<div class="balance">Total Balance: PKR <span id="balance">0</span></div>
+<input type="number" id="balanceInput" placeholder="Enter amount in PKR">
 <button onclick="addBalance()">Deposit</button>
 <button onclick="subtractBalance()">Withdraw</button>
 </div>
@@ -31,7 +32,7 @@ button { background:#38bdf8; cursor:pointer; }
 <div class="card">
 <h3>Add Income</h3>
 <input type="text" id="platform" placeholder="Platform (Fiverr, Upwork)">
-<input type="number" id="amount" placeholder="Amount">
+<input type="number" id="amount" placeholder="Amount in PKR">
 <input type="date" id="date">
 <button onclick="addIncome()">Add</button>
 </div>
@@ -48,6 +49,7 @@ button { background:#38bdf8; cursor:pointer; }
 <div class="card">
 <h3>Income Table</h3>
 <table class="table" id="table"></table>
+<div class="total">Total Earnings: PKR <span id="totalEarnings">0</span></div>
 </div>
 
 <div class="card">
@@ -68,7 +70,7 @@ localStorage.setItem("balance", balance);
 }
 
 function updateBalanceUI() {
- document.getElementById("balance").innerText = balance.toFixed(2);
+ document.getElementById("balance").innerText = balance.toLocaleString();
 }
 
 function addBalance() {
@@ -95,7 +97,7 @@ let date = document.getElementById("date").value;
 if (!platform || !amount || !date) return alert("Fill all fields");
 
 data.push({ platform, amount, date });
-balance += amount; // auto add to bank
+balance += amount;
 saveData();
 renderData();
 updateBalanceUI();
@@ -125,13 +127,16 @@ return true;
 function renderData() {
 let filtered = filterData();
 let table = document.getElementById("table");
+let total = 0;
 
-let html = "<tr><th>Platform</th><th>Amount</th><th>Date</th></tr>";
+let html = "<tr><th>Platform</th><th>Amount (PKR)</th><th>Date</th></tr>";
 filtered.forEach(i => {
-html += `<tr><td>${i.platform}</td><td>$${i.amount}</td><td>${i.date}</td></tr>`;
+html += `<tr><td>${i.platform}</td><td>PKR ${i.amount.toLocaleString()}</td><td>${i.date}</td></tr>`;
+total += i.amount;
 });
 
 table.innerHTML = html;
+document.getElementById("totalEarnings").innerText = total.toLocaleString();
 renderChart(filtered);
 }
 
@@ -151,7 +156,7 @@ chart = new Chart(document.getElementById("chart"), {
  type: 'bar',
  data: {
  labels: labels,
- datasets: [{ label: 'Earnings', data: values }]
+ datasets: [{ label: 'Earnings (PKR)', data: values }]
  }
 });
 }
@@ -162,3 +167,4 @@ renderData();
 
 </body>
 </html>
+
