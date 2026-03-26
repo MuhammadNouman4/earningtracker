@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Freelance Earnings Tracker</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body { font-family: Arial; background:#0f172a; color:#fff; margin:0; }
+.container { max-width:1000px; margin:auto; padding:20px; }
+.card { background:#1e293b; padding:20px; border-radius:12px; margin-bottom:20px; }
+input, select, button { padding:10px; margin:5px; border-radius:8px; border:none; }
+button { background:#38bdf8; cursor:pointer; }
+.table { width:100%; margin-top:10px; border-collapse: collapse; }
+.table th, .table td { padding:10px; border-bottom:1px solid #334155; }
+.balance { font-size:24px; font-weight:bold; color:#22c55e; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>💰 Freelance Earnings Tracker</h1>
+
+<div class="card">
+<h3>🏦 Bank Balance</h3>
+<div class="balance">Total Balance: $<span id="balance">0</span></div>
+<input type="number" id="balanceInput" placeholder="Enter amount">
+<button onclick="addBalance()">Deposit</button>
+<button onclick="subtractBalance()">Withdraw</button>
+</div>
+
+<div class="card">
+<h3>Add Income</h3>
+<input type="text" id="platform" placeholder="Platform (Fiverr, Upwork)">
+<input type="number" id="amount" placeholder="Amount">
+<input type="date" id="date">
+<button onclick="addIncome()">Add</button>
+</div>
+
+<div class="card">
+<h3>Filter</h3>
+<select id="filter" onchange="renderData()">
+<option value="all">All</option>
+<option value="week">This Week</option>
+<option value="month">This Month</option>
+</select>
+</div>
+
+<div class="card">
+<h3>Income Table</h3>
+<table class="table" id="table"></table>
+</div>
+
+<div class="card">
+<h3>Analytics</h3>
+<canvas id="chart"></canvas>
+</div>
+
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("incomeData")) || [];
+let balance = parseFloat(localStorage.getItem("balance")) || 0;
+let chart;
+
+function saveData() {
+localStorage.setItem("incomeData", JSON.stringify(data));
+localStorage.setItem("balance", balance);
+}
+
+function updateBalanceUI() {
+ document.getElementById("balance").innerText = balance.toFixed(2);
+}
+
+function addBalance() {
+ let amount = parseFloat(document.getElementById("balanceInput").value);
+ if (!amount) return;
+ balance += amount;
+ saveData();
+ updateBalanceUI();
+}
+
+function subtractBalance() {
+ let amount = parseFloat(document.getElementById("balanceInput").value);
+ if (!amount) return;
+ balance -= amount;
+ saveData();
+ updateBalanceUI();
+}
+
+function addIncome() {
+let platform = document.getElementById("platform").value;
+let amount = parseFloat(document.getElementById("amount").value);
+let date = document.getElementById("date").value;
+
+if (!platform || !amount || !date) return alert("Fill all fields");
+
+data.push({ platform, amount, date });
+balance += amount; // auto add to bank
+saveData();
+renderData();
+updateBalanceUI();
+}
+
+function filterData() {
+let filter = document.getElementById("filter").value;
+let now = new Date();
+
+return data.filter(item => {
+let d = new Date(item.date);
+
+if (filter === "week") {
+let weekAgo = new Date();
+weekAgo.setDate(now.getDate() - 7);
+return d >= weekAgo;
+}
+
+if (filter === "month") {
+return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+}
+
+return true;
+});
+}
+
+function renderData() {
+let filtered = filterData();
+let table = document.getElementById("table");
+
+let html = "<tr><th>Platform</th><th>Amount</th><th>Date</th></tr>";
+filtered.forEach(i => {
+html += `<tr><td>${i.platform}</td><td>$${i.amount}</td><td>${i.date}</td></tr>`;
+});
+
+table.innerHTML = html;
+renderChart(filtered);
+}
+
+function renderChart(filtered) {
+let monthly = {};
+filtered.forEach(i => {
+let m = i.date.slice(0,7);
+monthly[m] = (monthly[m] || 0) + i.amount;
+});
+
+let labels = Object.keys(monthly);
+let values = Object.values(monthly);
+
+if (chart) chart.destroy();
+
+chart = new Chart(document.getElementById("chart"), {
+ type: 'bar',
+ data: {
+ labels: labels,
+ datasets: [{ label: 'Earnings', data: values }]
+ }
+});
+}
+
+updateBalanceUI();
+renderData();
+</script>
+
+</body>
+</html>
